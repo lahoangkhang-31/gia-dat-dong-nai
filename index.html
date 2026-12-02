@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra Cứu & Tính Giá Đất Nhà Nước - Đồng Nai</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* Tùy chỉnh thanh cuộn cho bảng trên thiết bị nhỏ */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hiệu ứng mượt mà khi thêm dòng */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .row-animate {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        /* Ẩn nút tăng giảm mặc định của input number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng / Header -->
+    <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20">
+                    <i class="fa-solid fa-landmark text-xl sm:text-2xl text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight">
+                        TRA CỨU & TÍNH GIÁ ĐẤT NHÀ NƯỚC
+                    </h1>
+                    <p class="text-xs text-blue-200 hidden sm:block">
+                        Hệ thống hỗ trợ tính giá trị quyền sử dụng đất theo 29 đơn vị Phường / Xã
+                    </p>
+                </div>
+            </div>
+
+            <!-- Các nút chức năng phụ trên Header -->
+            <div class="flex items-center gap-2">
+                <button onclick="openModal('priceManagerModal')" class="flex items-center gap-1.5 bg-blue-700 hover:bg-blue-600 active:bg-blue-800 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-blue-500/50 transition shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-database text-amber-300"></i>
+                    <span>Nạp / Quản lý Bảng giá</span>
+                </button>
+                <button onclick="openModal('guideModal')" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-white/15 transition cursor-pointer" title="Hướng dẫn đưa lên GitHub Pages (.io)">
+                    <i class="fa-brands fa-github"></i>
+                    <span class="hidden md:inline">Xuất web .io</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Thẻ tóm tắt nhanh & Hướng dẫn thao tác -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <div class="text-sm text-slate-600">
+                    <p class="font-semibold text-slate-800">Hướng dẫn tính nhanh nhiều loại đất:</p>
+                    <p class="mt-0.5">Chọn <span class="font-medium text-blue-700">Khu vực (Phường/Xã)</span>, <span class="font-medium text-blue-700">Tuyến đường/Vị trí</span>, <span class="font-medium text-blue-700">Loại đất</span> và nhập <span class="font-medium text-blue-700">Diện tích (m²)</span>. Nhấn nút <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold text-xs border border-emerald-200">+ Thêm dòng</span> nếu thửa đất có nhiều loại đất (ví dụ: Đất ở + Đất trồng cây lâu năm) để tự động cộng tổng.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                <button onclick="resetAllRows()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Làm mới</span>
+                </button>
+                <button onclick="copySummaryToClipboard()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Sao chép kết quả</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bảng tính giá đất chính -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden">
+            <div class="px-4 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-6 bg-blue-600 rounded-full"></span>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800">BẢNG TÍNH CHI TIẾT GIÁ ĐẤT</h2>
+                    <span id="rowCountBadge" class="ml-1 px-2.5 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full">1 dòng</span>
+                </div>
+                <div class="text-xs text-slate-500 italic">
+                    * Đơn giá tự động gợi ý theo khu vực, có thể sửa trực tiếp nếu có biến động vị trí/hệ số
+                </div>
+            </div>
+
+            <!-- Khung chứa bảng có cuộn ngang trên màn hình nhỏ -->
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse min-w-[960px]">
+                    <thead>
+                        <tr class="bg-blue-50/70 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3.5 px-3 text-center w-12 font-bold">STT</th>
+                            <th class="py-3.5 px-3 w-52 font-bold">Khu vực (Phường / Xã)</th>
+                            <th class="py-3.5 px-3 w-56 font-bold">Tuyến đường / Vị trí</th>
+                            <th class="py-3.5 px-3 w-52 font-bold">Loại đất</th>
+                            <th class="py-3.5 px-3 w-40 text-right font-bold">Đơn giá (VNĐ/m²)</th>
+                            <th class="py-3.5 px-3 w-32 text-right font-bold">Diện tích (m²)</th>
+                            <th class="py-3.5 px-3 w-44 text-right font-bold">Thành tiền (VNĐ)</th>
+                            <th class="py-3.5 px-3 text-center w-14 font-bold">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="landRowsContainer" class="divide-y divide-slate-200 text-sm">
+                        <!-- Các dòng tính toán sẽ được render bằng JS tại đây -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Thanh nút Thêm dòng (+) nổi bật bên dưới bảng -->
+            <div class="p-4 bg-slate-50/70 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="addNewRow()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm hover:shadow transition cursor-pointer">
+                    <i class="fa-solid fa-plus text-base"></i>
+                    <span>Thêm dòng / Thêm loại đất</span>
+                </button>
+
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-blue-500"></i>
+                    <span>Mẹo: Dòng mới sẽ tự động giữ nguyên Khu vực & Tuyến đường của dòng trên để nhập nhanh.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khu vực Tổng hợp kết quả (Tổng diện tích & Tổng số tiền) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Thẻ Tổng diện tích -->
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tổng diện tích các loại đất</span>
+                    <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex items-baseline gap-2">
+                        <span id="totalAreaDisplay" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0</span>
+                        <span class="text-sm font-semibold text-slate-500">m²</span>
+                    </div>
+                    <p id="areaBreakdownText" class="text-xs text-slate-500 mt-1.5">Chưa nhập diện tích</p>
+                </div>
+            </div>
+
+            <!-- Thẻ Tổng cộng số tiền -->
+            <div class="lg:col-span-8 bg-gradient-to-br from-blue-900 to-indigo-950 text-white rounded-2xl shadow-lg p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+                <!-- Họa tiết trang trí nền -->
+                <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+                <div class="absolute right-12 -top-10 w-28 h-28 rounded-full bg-blue-400/10 pointer-events-none"></div>
+
+                <div class="flex items-center justify-between relative z-10">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-200">
+                        TỔNG CỘNG GIÁ TRỊ ĐẤT NHÀ NƯỚC
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/10 text-amber-300 text-xs font-semibold border border-white/15">
+                        VNĐ
+                    </span>
+                </div>
+
+                <div class="mt-3 relative z-10">
+                    <div class="flex flex-wrap items-baseline gap-2">
+                        <span id="totalAmountDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-amber-300">0</span>
+                        <span class="text-base sm:text-lg font-semibold text-blue-200">đồng</span>
+                    </div>
+
+                    <!-- Đọc số tiền bằng chữ -->
+                    <div class="mt-3 pt-3 border-t border-white/15 flex items-start gap-2">
+                        <span class="text-xs font-semibold text-blue-300 uppercase shrink-0 mt-0.5">Bằng chữ:</span>
+                        <p id="totalAmountWords" class="text-sm sm:text-base font-medium text-white italic">
+                            Không đồng
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            Công cụ tra cứu & tính bảng giá đất Nhà nước (29 Phường/Xã) • Dữ liệu lưu cục bộ an toàn trên trình duyệt của bạn.
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: QUẢN LÝ & NẠP BẢNG GIÁ ĐẤT (TỪ WORD / EXCEL / JSON)          -->
+    <!-- ===================================================================== -->
+    <div id="priceManagerModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+            <!-- Header Modal -->
+            <div class="px-5 py-4 bg-blue-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-database text-amber-300"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Nạp & Quản lý Dữ liệu Bảng giá đất (29 Phường/Xã)</h3>
+                </div>
+                <button onclick="closeModal('priceManagerModal')" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Tabs chuyển chế độ trong Modal -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-5 pt-2 gap-2">
+                <button id="tabBtnImport" onclick="switchManagerTab('import')" class="px-4 py-2.5 text-sm font-semibold rounded-t-lg border-b-2 border-blue-600 text-blue-700 bg-white cursor-pointer">
+                    <i class="fa-solid fa-file-import mr-1.5"></i>Nạp nhanh từ Word / Excel
+                </button>
+                <button id="tabBtnView" onclick="switchManagerTab('view')" class="px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-table-list mr-1.5"></i>Xem / Sửa giá từng Phường/Xã
+                </button>
+                <button id="tabBtnBackup" onclick="switchManagerTab('backup')" class="px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-download mr-1.5"></i>Sao lưu / Khôi phục JSON
+                </button>
+            </div>
+
+            <!-- Nội dung Modal -->
+            <div class="p-5 overflow-y-auto flex-grow space-y-4 text-sm">
+                
+                <!-- TAB 1: Nạp nhanh từ Word / Excel -->
+                <div id="managerTabImport" class="space-y-4">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-slate-700 text-xs sm:text-sm space-y-1.5">
+                        <p class="font-bold text-blue-900"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Cách nạp dữ liệu từ các file .docx của bạn cực nhanh:</p>
+                        <p>1. Chọn <strong>Phường / Xã</strong> cần cập nhật bảng giá bên dưới.</p>
+                        <p>2. Mở file Word (ví dụ: <em>Phường Bảo Vinh - NN.docx</em>), bôi đen bảng tuyến đường & giá đất, nhấn <strong>Ctrl + C</strong> rồi dán vào ô bên dưới theo định dạng mỗi dòng:</p>
+                        <code class="block bg-white px-3 py-1.5 rounded border border-blue-200 text-blue-800 font-mono text-xs">
+                            Tên tuyến đường (Vị trí) | Loại đất (ODT/ONT/CLN/CHN...) | Đơn giá (VNĐ)
+                        </code>
+                        <p class="text-xs text-slate-500">Ví dụ: <code>Đường Hùng Vương - Vị trí 1 | ODT | 12000000</code> hoặc copy trực tiếp 3 cột từ Excel/Word (cách nhau bởi dấu Tab hoặc dấu gạch đứng <code>|</code>).</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">1. Chọn Phường / Xã cần nạp giá:</label>
+                            <select id="importWardSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Chế độ cập nhật:</label>
+                            <select id="importModeSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                                <option value="append">Thêm mới / Cập nhật vào danh sách hiện có</option>
+                                <option value="replace">Thay thế toàn bộ tuyến đường của Phường/Xã này</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">2. Dán dữ liệu bảng giá tại đây:</label>
+                        <textarea id="bulkImportTextarea" rows="7" placeholder="Ví dụ:
+Đường Nguyễn Trãi (Vị trí 1) | ODT | 15000000
+Đường Nguyễn Trãi (Vị trí 2) | ODT | 8500000
+Khu vực 1 - Đất trồng cây lâu năm | CLN | 650000
+Khu vực 1 - Đất trồng cây hàng năm | CHN | 450000" class="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <button onclick="processBulkImport()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Lưu vào Bảng giá</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Xem / Sửa chi tiết từng Phường/Xã -->
+                <div id="managerTabView" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="w-full sm:w-72">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Lọc theo Phường / Xã:</label>
+                            <select id="viewWardSelect" onchange="renderWardPriceTable()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium"></select>
+                        </div>
+                        <button onclick="addSinglePriceRule()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                            <i class="fa-solid fa-plus mr-1"></i> Thêm tuyến đường mới
+                        </button>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl overflow-hidden max-h-80 overflow-y-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                                <tr>
+                                    <th class="p-2.5 font-bold">Tuyến đường / Vị trí</th>
+                                    <th class="p-2.5 font-bold w-40">Loại đất</th>
+                                    <th class="p-2.5 font-bold text-right w-40">Đơn giá (VNĐ/m²)</th>
+                                    <th class="p-2.5 font-bold text-center w-16">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wardPriceTableBody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Sao lưu / Khôi phục JSON -->
+                <div id="managerTabBackup" class="hidden space-y-4">
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-amber-900">
+                        <p class="font-bold mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Lưu trữ & Chia sẻ dữ liệu:</p>
+                        <p>Dữ liệu bảng giá bạn nạp vào được lưu trực tiếp trong trình duyệt (LocalStorage). Bạn có thể xuất ra file <strong>.json</strong> để sao lưu hoặc gửi cho đồng nghiệp nhập vào máy khác.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="exportPriceJSON()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-file-export"></i>
+                            <span>Tải xuống file dữ liệu (.JSON)</span>
+                        </button>
+                        <label class="bg-slate-700 hover:bg-slate-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span>Nạp từ file (.JSON)</span>
+                            <input type="file" accept=".json" onchange="importPriceJSON(event)" class="hidden">
+                        </label>
+                        <button onclick="resetDefaultDatabase()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer ml-auto">
+                            <i class="fa-solid fa-trash-arrow-up"></i>
+                            <span>Khôi phục giá mẫu mặc định</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeModal('priceManagerModal')" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl transition cursor-pointer">
+                    Đóng cửa sổ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: HƯỚNG DẪN ĐƯA LÊN GITHUB PAGES (.IO)                         -->
+    <!-- ===================================================================== -->
+    <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-brands fa-github text-xl"></i>
+                    <h3 class="font-bold text-base">Hướng dẫn đưa trang lên GitHub Pages (.github.io)</h3>
+                </div>
+                <button onclick="closeModal('guideModal')" class="text-white/80 hover:text-white p-1 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-sm text-slate-700">
+                <p>Ứng dụng này được thiết kế gói gọn trong <strong>1 file HTML duy nhất</strong>, chạy mượt mà trên GitHub Pages mà không cần máy chủ:</p>
+                <ol class="list-decimal pl-5 space-y-2">
+                    <li>Nhấn nút <strong>"Tải file index.html"</strong> ngay bên dưới để lưu mã nguồn về máy.</li>
+                    <li>Đăng nhập vào <strong>GitHub.com</strong>, tạo một Repository mới (ví dụ tên là <code>tinh-gia-dat</code>) ở chế độ <strong>Public</strong>.</li>
+                    <li>Tải file <code>index.html</code> vừa lưu lên Repository đó (Upload files &rarr; Commit changes).</li>
+                    <li>Vào mục <strong>Settings &rarr; Pages</strong> của Repository, tại phần <em>Branch</em> chọn <code>main</code> rồi nhấn <strong>Save</strong>.</li>
+                    <li>Sau khoảng 1 phút, bạn sẽ có đường link dạng <code>https://ten-cua-ban.github.io/tinh-gia-dat/</code> để mở trên mọi điện thoại và máy tính!</li>
+                </ol>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button onclick="downloadSelfHTML()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Tải file index.html</span>
+                    </button>
+                    <button onclick="closeModal('guideModal')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Thông báo nhanh -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. DANH SÁCH CHUẨN 29 PHƯỜNG / XÃ THEO HÌNH ẢNH CỦA NGƯỜI DÙNG
+        const WARDS_LIST = [
+            "Phường Bảo Vinh",
+            "Phường Bình Lộc",
+            "Phường Hàng Gòn",
+            "Phường Long Khánh",
+            "Phường Xuân Lập",
+            "Xã Cẩm Mỹ",
+            "Xã Dầu Giây",
+            "Xã Đắk Lua",
+            "Xã Định Quán",
+            "Xã Gia Kiệm",
+            "Xã La Ngà",
+            "Xã Nam Cát Tiên",
+            "Xã Phú Hòa",
+            "Xã Phú Lâm",
+            "Xã Phú Vinh",
+            "Xã Sông Ray",
+            "Xã Tà Lài",
+            "Xã Tân Phú",
+            "Xã Thanh Sơn",
+            "Xã Thống Nhất",
+            "Xã Xuân Bắc",
+            "Xã Xuân Định",
+            "Xã Xuân Đông",
+            "Xã Xuân Đường",
+            "Xã Xuân Hòa",
+            "Xã Xuân Lộc",
+            "Xã Xuân Phú",
+            "Xã Xuân Quế",
+            "Xã Xuân Thành"
+        ];
+
+        // 2. DANH MỤC CÁC LOẠI ĐẤT PHỔ BIẾN THEO LUẬT ĐẤT ĐAI
+        const LAND_TYPES = [
+            { code: "ODT", name: "Đất ở tại đô thị (ODT)" },
+            { code: "ONT", name: "Đất ở tại nông thôn (ONT)" },
+            { code: "CLN", name: "Đất trồng cây lâu năm (CLN)" },
+            { code: "CHN", name: "Đất trồng cây hàng năm (CHN)" },
+            { code: "LUC", name: "Đất chuyên trồng lúa nước (LUC)" },
+            { code: "NTS", name: "Đất nuôi trồng thủy sản (NTS)" },
+            { code: "SKC", name: "Đất cơ sở sản xuất phi nông nghiệp (SKC)" },
+            { code: "TMD", name: "Đất thương mại, dịch vụ (TMD)" },
+            { code: "RSX", name: "Đất rừng sản xuất (RSX)" }
+        ];
+
+        const STORAGE_KEY = "dongnai_land_price_db_v1";
+
+        // 3. KHỞI TẠO DỮ LIỆU GIÁ MẪU CHO TẤT CẢ 29 ĐƠN VỊ (Để ứng dụng chạy ngay lập tức)
+        function generateDefaultDatabase() {
+            const db = {};
+            WARDS_LIST.forEach(ward => {
+                const isUrban = ward.startsWith("Phường");
+                const isCentral = ward === "Phường Long Khánh" || ward === "Xã Dầu Giây" || ward === "Xã Xuân Lộc" || ward === "Xã Định Quán" || ward === "Xã Tân Phú";
+                const multiplier = isCentral ? 1.5 : (isUrban ? 1.2 : 1.0);
+
+                if (isUrban) {
+                    db[ward] = [
+                        { street: "Tuyến đường trung tâm - Vị trí 1", type: "ODT", price: Math.round(8000000 * multiplier) },
+                        { street: "Tuyến đường chính - Vị trí 2", type: "ODT", price: Math.round(4500000 * multiplier) },
+                        { street: "Đường hẻm / Khu dân cư - Vị trí 3", type: "ODT", price: Math.round(2800000 * multiplier) },
+                        { street: "Khu vực 1 - Đất nông nghiệp", type: "CLN", price: Math.round(550000 * multiplier) },
+                        { street: "Khu vực 2 - Đất nông nghiệp", type: "CLN", price: Math.round(380000 * multiplier) },
+                        { street: "Khu vực 1 - Cây hàng năm", type: "CHN", price: Math.round(420000 * multiplier) },
+                        { street: "Đất thương mại dịch vụ - Vị trí 1", type: "TMD", price: Math.round(6400000 * multiplier) }
+                    ];
+                } else {
+                    db[ward] = [
+                        { street: "Quốc lộ / Tỉnh lộ - Vị trí 1", type: "ONT", price: Math.round(4200000 * multiplier) },
+                        { street: "Đường liên xã - Vị trí 2", type: "ONT", price: Math.round(2200000 * multiplier) },
+                        { street: "Đường giao thông nông thôn - Vị trí 3", type: "ONT", price: Math.round(1200000 * multiplier) },
+                        { street: "Vị trí 1 - Mặt tiền đường chính", type: "CLN", price: Math.round(450000 * multiplier) },
+                        { street: "Vị trí 2 - Khu vực sản xuất", type: "CLN", price: Math.round(280000 * multiplier) },
+                        { street: "Vị trí 1 - Đất trồng cây hàng năm", type: "CHN", price: Math.round(320000 * multiplier) },
+                        { street: "Vị trí 1 - Đất nuôi trồng thủy sản", type: "NTS", price: Math.round(250000 * multiplier) }
+                    ];
+                }
+            });
+            return db;
+        }
+
+        // Tải database từ localStorage hoặc khởi tạo mặc định
+        let priceDatabase = {};
+        function loadDatabase() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    priceDatabase = JSON.parse(saved);
+                    // Đảm bảo đủ 29 phường/xã nếu có thiếu
+                    const defaultDb = generateDefaultDatabase();
+                    WARDS_LIST.forEach(w => {
+                        if (!priceDatabase[w] || !Array.isArray(priceDatabase[w])) {
+                            priceDatabase[w] = defaultDb[w];
+                        }
+                    });
+                } else {
+                    priceDatabase = generateDefaultDatabase();
+                    saveDatabase();
+                }
+            } catch (e) {
+                priceDatabase = generateDefaultDatabase();
+            }
+        }
+
+        function saveDatabase() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(priceDatabase));
+            } catch (e) {
+                showToast("Không thể lưu vào trình duyệt (bộ nhớ đầy).", "error");
+            }
+        }
+
+        // 4. TRẠNG THÁI CÁC DÒNG TÍNH TOÁN TRÊN BẢNG
+        let calculationRows = [];
+        let nextRowId = 1;
+
+        function createInitialRow(templateRow = null) {
+            const defaultWard = templateRow ? templateRow.ward : WARDS_LIST[0];
+            const wardRules = priceDatabase[defaultWard] || [];
+            const defaultStreet = templateRow ? templateRow.street : (wardRules[0] ? wardRules[0].street : "");
+            
+            // Nếu có dòng mẫu phía trên, gợi ý loại đất tiếp theo (ví dụ trên ODT thì dưới CLN) để tiện tính 1 thửa nhiều loại đất
+            let defaultType = wardRules[0] ? wardRules[0].type : (defaultWard.startsWith("Phường") ? "ODT" : "ONT");
+            if (templateRow) {
+                if (templateRow.landType === "ODT" || templateRow.landType === "ONT") {
+                    defaultType = "CLN";
+                } else {
+                    defaultType = templateRow.landType;
+                }
+            }
+
+            const matchedPrice = lookupPrice(defaultWard, defaultStreet, defaultType);
+
+            return {
+                id: nextRowId++,
+                ward: defaultWard,
+                street: defaultStreet,
+                landType: defaultType,
+                unitPrice: matchedPrice,
+                area: ""
+            };
+        }
+
+        // Hàm tra cứu đơn giá tự động từ database
+        function lookupPrice(ward, street, landType) {
+            const rules = priceDatabase[ward] || [];
+            // 1. Tìm khớp chính xác cả tuyến đường và loại đất
+            let exact = rules.find(r => r.street === street && r.type === landType);
+            if (exact) return exact.price;
+
+            // 2. Tìm khớp loại đất trong phường/xã đó
+            let byType = rules.find(r => r.type === landType);
+            if (byType) return byType.price;
+
+            // 3. Trả về mức giá đầu tiên của khu vực hoặc 0
+            return rules[0] ? rules[0].price : 0;
+        }
+
+        // 5. ĐỊNH DẠNG SỐ & ĐỌC SỐ TIỀN BẰNG CHỮ TIẾNG VIỆT
+        function formatNumberVN(num) {
+            if (num === null || num === undefined || isNaN(num) || num === "") return "0";
+            return Math.round(Number(num)).toLocaleString("vi-VN");
+        }
+
+        function formatAreaVN(num) {
+            if (!num || isNaN(num)) return "0";
+            return Number(num).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+        }
+
+        // Đọc số tiền tiếng Việt chuẩn xác lên đến hàng triệu tỷ
+        function readMoneyVietnamese(number) {
+            number = Math.round(Number(number));
+            if (!number || number <= 0) return "Không đồng";
+
+            const digits = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
+            const units = ["", "nghìn", "triệu", "tỷ", "nghìn tỷ", "triệu tỷ"];
+
+            function readThreeDigits(block, showZeroHundred) {
+                let hundred = Math.floor(block / 100);
+                let ten = Math.floor((block % 100) / 10);
+                let unit = block % 10;
+                let str = "";
+
+                if (hundred > 0 || showZeroHundred) {
+                    str += digits[hundred] + " trăm ";
+                }
+
+                if (ten === 0 && unit > 0 && (hundred > 0 || showZeroHundred)) {
+                    str += "lẻ ";
+                } else if (ten === 1) {
+                    str += "mười ";
+                } else if (ten > 1) {
+                    str += digits[ten] + " mươi ";
+                }
+
+                if (unit > 0) {
+                    if (unit === 1 && ten > 1) {
+                        str += "mốt";
+                    } else if (unit === 5 && ten >= 1) {
+                        str += "lăm";
+                    } else if (unit === 4 && ten > 1) {
+                        str += "tư";
+                    } else {
+                        str += digits[unit];
+                    }
+                }
+                return str.trim();
+            }
+
+            let blocks = [];
+            let temp = number;
+            while (temp > 0) {
+                blocks.push(temp % 1000);
+                temp = Math.floor(temp / 1000);
+            }
+
+            let result = [];
+            for (let i = blocks.length - 1; i >= 0; i--) {
+                if (blocks[i] > 0) {
+                    let showZeroHundred = (i < blocks.length - 1);
+                    let blockText = readThreeDigits(blocks[i], showZeroHundred);
+                    result.push(blockText + (units[i] ? " " + units[i] : ""));
+                }
+            }
+
+            let finalStr = result.join(" ").replace(/\s+/g, " ").trim();
+            return finalStr.charAt(0).toUpperCase() + finalStr.slice(1) + " đồng";
+        }
+
+        // 6. RENDER BẢNG TÍNH TOÁN
+        function renderTable() {
+            const tbody = document.getElementById("landRowsContainer");
+            tbody.innerHTML = "";
+
+            calculationRows.forEach((row, index) => {
+                const wardRules = priceDatabase[row.ward] || [];
+                // Lấy danh sách tên tuyến đường duy nhất của phường/xã đang chọn
+                const uniqueStreets = [...new Set(wardRules.map(r => r.street))];
+                if (row.street && !uniqueStreets.includes(row.street)) {
+                    uniqueStreets.unshift(row.street);
+                }
+
+                const areaVal = parseFloat(row.area) || 0;
+                const priceVal = parseFloat(row.unitPrice) || 0;
+                const rowTotal = Math.round(areaVal * priceVal);
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-blue-50/30 transition-colors row-animate";
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center font-semibold text-slate-500">
+                        ${index + 1}
+                    </td>
+                    <td class="py-3 px-3">
+                        <select onchange="handleWardChange(${row.id}, this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                            ${WARDS_LIST.map(w => `<option value="${w}" ${w === row.ward ? "selected" : ""}>${w}</option>`).join("")}
+                        </select>
+                    </td>
+                    <td class="py-3 px-3">
+                        <div class="relative">
+                            <input type="text" list="streets-list-${row.id}" value="${escapeHtml(row.street)}" 
+                                onchange="handleStreetChange(${row.id}, this.value)"
+                                placeholder="Chọn hoặc nhập tuyến đường..."
+                                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                            <datalist id="streets-list-${row.id}">
+                                ${uniqueStreets.map(st => `<option value="${escapeHtml(st)}">`).join("")}
+                            </datalist>
+                        </div>
+                    </td>
+                    <td class="py-3 px-3">
+                        <select onchange="handleLandTypeChange(${row.id}, this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                            ${LAND_TYPES.map(lt => `<option value="${lt.code}" ${lt.code === row.landType ? "selected" : ""}>${lt.name}</option>`).join("")}
+                        </select>
+                    </td>
+                    <td class="py-3 px-3">
+                        <input type="text" inputmode="numeric" value="${formatNumberVN(row.unitPrice)}" 
+                            oninput="handleUnitPriceInput(${row.id}, this)"
+                            class="w-full text-right rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-2.5 py-2 text-sm font-semibold text-blue-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                    </td>
+                    <td class="py-3 px-3">
+                        <input type="number" step="0.01" min="0" value="${row.area}" placeholder="0.0"
+                            oninput="handleAreaInput(${row.id}, this.value)"
+                            class="w-full text-right rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition">
+                    </td>
+                    <td class="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap" id="row-total-${row.id}">
+                        ${formatNumberVN(rowTotal)} <span class="text-xs font-normal text-slate-500">đ</span>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="removeRow(${row.id})" title="Xóa dòng này"
+                            class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer ${calculationRows.length === 1 ? 'opacity-40 cursor-not-allowed' : ''}"
+                            ${calculationRows.length === 1 ? 'disabled' : ''}>
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById("rowCountBadge").textContent = `${calculationRows.length} dòng`;
+            recalculateTotals();
+        }
+
+        // 7. XỬ LÝ SỰ KIỆN TRÊN TỪNG DÒNG
+        function handleWardChange(id, newWard) {
+            const row = calculationRows.find(r => r.id === id);
+            if (!row) return;
+            row.ward = newWard;
+            const rules = priceDatabase[newWard] || [];
+            row.street = rules[0] ? rules[0].street : "";
+            // Tự điều chỉnh loại đất ở mặc định theo Phường (ODT) hoặc Xã (ONT) nếu đang là đất ở
+            if (row.landType === "ODT" || row.landType === "ONT") {
+                row.landType = newWard.startsWith("Phường") ? "ODT" : "ONT";
+            }
+            row.unitPrice = lookupPrice(row.ward, row.street, row.landType);
+            renderTable();
+        }
+
+        function handleStreetChange(id, newStreet) {
+            const row = calculationRows.find(r => r.id === id);
+            if (!row) return;
+            row.street = newStreet;
+            // Nếu tuyến đường này trong bảng giá gắn với một loại đất cụ thể, ưu tiên lấy đơn giá đó
+            const rules = priceDatabase[row.ward] || [];
+            const matchedRule = rules.find(r => r.street === newStreet);
+            if (matchedRule) {
+                row.landType = matchedRule.type;
+                row.unitPrice = matchedRule.price;
+            } else {
+                row.unitPrice = lookupPrice(row.ward, row.street, row.landType);
+            }
+            renderTable();
+        }
+
+        function handleLandTypeChange(id, newType) {
+            const row = calculationRows.find(r => r.id === id);
+            if (!row) return;
+            row.landType = newType;
+            row.unitPrice = lookupPrice(row.ward, row.street, row.landType);
+            renderTable();
+        }
+
+        function handleUnitPriceInput(id, inputEl) {
+            const row = calculationRows.find(r => r.id === id);
+            if (!row) return;
+            // Lọc chỉ giữ lại chữ số
+            const rawDigits = inputEl.value.replace(/\D/g, "");
+            const numericVal = rawDigits ? parseInt(rawDigits, 10) : 0;
+            row.unitPrice = numericVal;
+            inputEl.value = formatNumberVN(numericVal);
+
+            updateRowTotalDisplay(row);
+            recalculateTotals();
+        }
+
+        function handleAreaInput(id, val) {
+            const row = calculationRows.find(r => r.id === id);
+            if (!row) return;
+            row.area = val;
+            updateRowTotalDisplay(row);
+            recalculateTotals();
+        }
+
+        function updateRowTotalDisplay(row) {
+            const areaVal = parseFloat(row.area) || 0;
+            const priceVal = parseFloat(row.unitPrice) || 0;
+            const rowTotal = Math.round(areaVal * priceVal);
+            const cell = document.getElementById(`row-total-${row.id}`);
+            if (cell) {
+                cell.innerHTML = `${formatNumberVN(rowTotal)} <span class="text-xs font-normal text-slate-500">đ</span>`;
+            }
+        }
+
+        // Thêm dòng mới (+)
+        function addNewRow() {
+            const lastRow = calculationRows[calculationRows.length - 1] || null;
+            calculationRows.push(createInitialRow(lastRow));
+            renderTable();
+            showToast("Đã thêm dòng tính mới", "success");
+        }
+
+        // Xóa dòng
+        function removeRow(id) {
+            if (calculationRows.length <= 1) return;
+            calculationRows = calculationRows.filter(r => r.id !== id);
+            renderTable();
+        }
+
+        // Làm mới tất cả
+        function resetAllRows() {
+            calculationRows = [createInitialRow()];
+            renderTable();
+            showToast("Đã làm mới bảng tính", "info");
+        }
+
+        // Tính tổng diện tích và tổng cộng số tiền tất cả các dòng
+        function recalculateTotals() {
+            let totalArea = 0;
+            let totalAmount = 0;
+            const areaByType = {};
+
+            calculationRows.forEach(row => {
+                const area = parseFloat(row.area) || 0;
+                const price = parseFloat(row.unitPrice) || 0;
+                totalArea += area;
+                totalAmount += Math.round(area * price);
+
+                if (area > 0) {
+                    areaByType[row.landType] = (areaByType[row.landType] || 0) + area;
+                }
+            });
+
+            document.getElementById("totalAreaDisplay").textContent = formatAreaVN(totalArea);
+            document.getElementById("totalAmountDisplay").textContent = formatNumberVN(totalAmount);
+            document.getElementById("totalAmountWords").textContent = readMoneyVietnamese(totalAmount);
+
+            // Hiển thị chi tiết cơ cấu diện tích theo loại đất
+            const breakdownEntries = Object.entries(areaByType);
+            const breakdownEl = document.getElementById("areaBreakdownText");
+            if (breakdownEntries.length === 0) {
+                breakdownEl.textContent = "Chưa nhập diện tích";
+            } else {
+                breakdownEl.textContent = "Gồm: " + breakdownEntries.map(([code, val]) => `${code}: ${formatAreaVN(val)} m²`).join(" • ");
+            }
+        }
+
+        // 8. SAO CHÉP KẾT QUẢ BẢNG TÍNH ĐỂ DÁN VÀO BÁO CÁO / TỜ TRÌNH
+        function copySummaryToClipboard() {
+            let lines = [];
+            lines.push("BẢNG TÍNH GIÁ TRỊ QUYỀN SỬ DỤNG ĐẤT NHÀ NƯỚC");
+            lines.push("--------------------------------------------------");
+
+            let totalArea = 0;
+            let totalAmount = 0;
+
+            calculationRows.forEach((row, idx) => {
+                const area = parseFloat(row.area) || 0;
+                const price = parseFloat(row.unitPrice) || 0;
+                const amount = Math.round(area * price);
+                totalArea += area;
+                totalAmount += amount;
+
+                const landObj = LAND_TYPES.find(l => l.code === row.landType);
+                const landName = landObj ? landObj.name : row.landType;
+
+                lines.push(`${idx + 1}. ${row.ward} - ${row.street || "Chưa ghi đường"}`);
+                lines.push(`   + Loại đất: ${landName}`);
+                lines.push(`   + Diện tích: ${formatAreaVN(area)} m² x Đơn giá: ${formatNumberVN(price)} đ/m² = ${formatNumberVN(amount)} đồng`);
+            });
+
+            lines.push("--------------------------------------------------");
+            lines.push(`TỔNG DIỆN TÍCH: ${formatAreaVN(totalArea)} m²`);
+            lines.push(`TỔNG CỘNG SỐ TIỀN: ${formatNumberVN(totalAmount)} đồng`);
+            lines.push(`Bằng chữ: ${readMoneyVietnamese(totalAmount)}`);
+
+            const textToCopy = lines.join("\n");
+
+            // Sử dụng textarea tạm và document.execCommand('copy') theo chuẩn môi trường iFrame
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = textToCopy;
+            tempTextarea.style.position = "fixed";
+            tempTextarea.style.left = "-9999px";
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Đã sao chép kết quả tính toán vào bộ nhớ tạm!", "success");
+            } catch (err) {
+                showToast("Không thể sao chép tự động, vui lòng thử lại.", "error");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // 9. QUẢN LÝ MODAL NẠP & SỬA BẢNG GIÁ ĐẤT
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove("hidden");
+            if (modalId === "priceManagerModal") {
+                populateModalWardSelects();
+                renderWardPriceTable();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add("hidden");
+        }
+
+        function switchManagerTab(tabName) {
+            const tabs = ["import", "view", "backup"];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const panel = document.getElementById(`managerTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (t === tabName) {
+                    btn.className = "px-4 py-2.5 text-sm font-semibold rounded-t-lg border-b-2 border-blue-600 text-blue-700 bg-white cursor-pointer";
+                    panel.classList.remove("hidden");
+                } else {
+                    btn.className = "px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-800 cursor-pointer";
+                    panel.classList.add("hidden");
+                }
+            });
+            if (tabName === "view") renderWardPriceTable();
+        }
+
+        function populateModalWardSelects() {
+            const importSel = document.getElementById("importWardSelect");
+            const viewSel = document.getElementById("viewWardSelect");
+            const optionsHtml = WARDS_LIST.map(w => `<option value="${w}">${w}</option>`).join("");
+            importSel.innerHTML = optionsHtml;
+            viewSel.innerHTML = optionsHtml;
+        }
+
+        // Xử lý nạp dữ liệu hàng loạt dán từ Word/Excel
+        function processBulkImport() {
+            const ward = document.getElementById("importWardSelect").value;
+            const mode = document.getElementById("importModeSelect").value;
+            const rawText = document.getElementById("bulkImportTextarea").value.trim();
+
+            if (!rawText) {
+                showToast("Vui lòng dán dữ liệu bảng giá vào ô trống!", "error");
+                return;
+            }
+
+            const lines = rawText.split(/\r?\n/);
+            const parsedItems = [];
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                // Hỗ trợ tách bằng dấu gạch đứng "|" hoặc dấu Tab "\t" (khi copy từ bảng Word/Excel)
+                let parts = trimmed.includes("|") ? trimmed.split("|") : trimmed.split("\t");
+                parts = parts.map(p => p.trim()).filter(p => p !== "");
+
+                if (parts.length >= 2) {
+                    let street = parts[0];
+                    let type = "ODT";
+                    let priceStr = "";
+
+                    if (parts.length === 2) {
+                        // Nếu chỉ có 2 cột: Tên đường | Giá tiền
+                        type = ward.startsWith("Phường") ? "ODT" : "ONT";
+                        priceStr = parts[1];
+                    } else {
+                        // 3 cột: Tên đường | Loại đất | Giá tiền
+                        type = normalizeLandCode(parts[1], ward);
+                        priceStr = parts[2];
+                    }
+
+                    const cleanPrice = parseInt(priceStr.replace(/\D/g, ""), 10);
+                    if (street && !isNaN(cleanPrice) && cleanPrice > 0) {
+                        parsedItems.push({ street, type, price: cleanPrice });
+                    }
+                }
+            });
+
+            if (parsedItems.length === 0) {
+                showToast("Không nhận diện được dòng dữ liệu hợp lệ. Hãy kiểm tra định dạng.", "error");
+                return;
+            }
+
+            if (mode === "replace") {
+                priceDatabase[ward] = parsedItems;
+            } else {
+                if (!priceDatabase[ward]) priceDatabase[ward] = [];
+                parsedItems.forEach(item => {
+                    const existIdx = priceDatabase[ward].findIndex(x => x.street === item.street && x.type === item.type);
+                    if (existIdx >= 0) {
+                        priceDatabase[ward][existIdx].price = item.price;
+                    } else {
+                        priceDatabase[ward].push(item);
+                    }
+                });
+            }
+
+            saveDatabase();
+            document.getElementById("bulkImportTextarea").value = "";
+            renderTable();
+            showToast(`Đã cập nhật ${parsedItems.length} mức giá cho ${ward}!`, "success");
+        }
+
+        function normalizeLandCode(rawType, ward) {
+            const upper = rawType.toUpperCase();
+            for (const lt of LAND_TYPES) {
+                if (upper.includes(lt.code)) return lt.code;
+            }
+            if (upper.includes("ĐÔ THỊ")) return "ODT";
+            if (upper.includes("NÔNG THÔN") || upper.includes("ĐẤT Ở")) return ward.startsWith("Phường") ? "ODT" : "ONT";
+            if (upper.includes("LÂU NĂM")) return "CLN";
+            if (upper.includes("HÀNG NĂM")) return "CHN";
+            if (upper.includes("LÚA")) return "LUC";
+            if (upper.includes("THỦY SẢN")) return "NTS";
+            if (upper.includes("THƯƠNG MẠI")) return "TMD";
+            if (upper.includes("SẢN XUẤT")) return "SKC";
+            return ward.startsWith("Phường") ? "ODT" : "ONT";
+        }
+
+        // Xem & sửa từng dòng giá trong Modal
+        function renderWardPriceTable() {
+            const ward = document.getElementById("viewWardSelect").value;
+            const tbody = document.getElementById("wardPriceTableBody");
+            const rules = priceDatabase[ward] || [];
+
+            tbody.innerHTML = rules.map((r, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-2">
+                        <input type="text" value="${escapeHtml(r.street)}" onchange="updatePriceRule('${ward}', ${idx}, 'street', this.value)"
+                            class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs sm:text-sm">
+                    </td>
+                    <td class="p-2">
+                        <select onchange="updatePriceRule('${ward}', ${idx}, 'type', this.value)" class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs sm:text-sm">
+                            ${LAND_TYPES.map(lt => `<option value="${lt.code}" ${lt.code === r.type ? "selected" : ""}>${lt.code}</option>`).join("")}
+                        </select>
+                    </td>
+                    <td class="p-2">
+                        <input type="text" value="${formatNumberVN(r.price)}" onchange="updatePriceRule('${ward}', ${idx}, 'price', this.value)"
+                            class="w-full text-right border border-slate-200 rounded-lg px-2 py-1 text-xs sm:text-sm font-semibold text-blue-700">
+                    </td>
+                    <td class="p-2 text-center">
+                        <button onclick="deletePriceRule('${ward}', ${idx})" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function updatePriceRule(ward, idx, field, val) {
+            if (!priceDatabase[ward] || !priceDatabase[ward][idx]) return;
+            if (field === "price") {
+                priceDatabase[ward][idx].price = parseInt(val.replace(/\D/g, ""), 10) || 0;
+            } else {
+                priceDatabase[ward][idx][field] = val;
+            }
+            saveDatabase();
+            renderWardPriceTable();
+            renderTable();
+        }
+
+        function addSinglePriceRule() {
+            const ward = document.getElementById("viewWardSelect").value;
+            if (!priceDatabase[ward]) priceDatabase[ward] = [];
+            priceDatabase[ward].unshift({
+                street: "Tuyến đường mới - Vị trí 1",
+                type: ward.startsWith("Phường") ? "ODT" : "ONT",
+                price: 1000000
+            });
+            saveDatabase();
+            renderWardPriceTable();
+            renderTable();
+        }
+
+        function deletePriceRule(ward, idx) {
+            if (!priceDatabase[ward]) return;
+            priceDatabase[ward].splice(idx, 1);
+            saveDatabase();
+            renderWardPriceTable();
+            renderTable();
+        }
+
+        // Xuất / Nhập file JSON sao lưu
+        function exportPriceJSON() {
+            const dataStr = JSON.stringify(priceDatabase, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "bang-gia-dat-29-phuong-xa.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Đã tải xuống file dữ liệu JSON!", "success");
+        }
+
+        function importPriceJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (typeof parsed === "object" && parsed !== null) {
+                        priceDatabase = parsed;
+                        saveDatabase();
+                        renderWardPriceTable();
+                        renderTable();
+                        showToast("Đã khôi phục dữ liệu bảng giá từ file JSON!", "success");
+                    }
+                } catch (err) {
+                    showToast("File JSON không hợp lệ!", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDefaultDatabase() {
+            priceDatabase = generateDefaultDatabase();
+            saveDatabase();
+            renderWardPriceTable();
+            renderTable();
+            showToast("Đã khôi phục về bộ giá mẫu mặc định!", "info");
+        }
+
+        // Tải chính file HTML này về máy để người dùng up lên GitHub Pages (.io)
+        function downloadSelfHTML() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Đã tải file index.html về máy!", "success");
+        }
+
+        // Tiện ích bảo mật chuỗi HTML và hiển thị Toast thông báo
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const colors = {
+                success: "bg-emerald-700 text-white border-emerald-500",
+                error: "bg-rose-700 text-white border-rose-500",
+                info: "bg-slate-800 text-white border-slate-600"
+            };
+            const icons = {
+                success: "fa-circle-check",
+                error: "fa-circle-exclamation",
+                info: "fa-circle-info"
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(10px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // KHỞI CHẠY ỨNG DỤNG KHI TẢI TRANG
+        window.addEventListener("DOMContentLoaded", () => {
+            loadDatabase();
+            calculationRows = [createInitialRow()];
+            renderTable();
+        });
+    </script>
+</body>
+</html>
